@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MyTube Pro</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial;
+        background: #0f0f0f;
+        color: #fff;
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 20px;
+        border-bottom: 1px solid #222;
+      }
+
+      .menu-btn {
+        font-size: 22px;
+        cursor: pointer;
+        display: none;
+      }
+
+      .logo {
+        font-weight: bold;
+      }
+
+      /* SEARCH */
+      #searchInput {
+        flex: 1;
+        padding: 8px 15px;
+        border-radius: 20px;
+        border: none;
+        outline: none;
+      }
+
+      /* LAYOUT */
+      .container {
+        display: flex;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 200px;
+        padding: 15px;
+        border-right: 1px solid #222;
+        transition: 0.3s;
+      }
+
+      .sidebar div {
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .sidebar div:hover {
+        background: #272727;
+      }
+
+      /* MAIN */
+      .main {
+        flex: 1;
+        padding: 20px;
+      }
+
+      /* VIDEO */
+      video {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .video-box {
+        position: relative;
+      }
+
+      .center-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 60px;
+        opacity: 0;
+      }
+
+      .show {
+        animation: pop 0.5s;
+      }
+
+      @keyframes pop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.5);
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* VIDEOS GRID */
+      .videos {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .thumb img {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        border-radius: 10px;
+      }
+
+      /* MOBILE */
+      .overlay {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+      }
+
+      .overlay.active {
+        display: block;
+      }
+
+      @media (max-width: 768px) {
+        .menu-btn {
+          display: block;
+        }
+        .sidebar {
+          position: fixed;
+          left: -220px;
+          top: 0;
+          height: 100%;
+          background: #0f0f0f;
+          z-index: 1000;
+        }
+        .sidebar.active {
+          left: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">
+      <div class="menu-btn" id="menuBtn">☰</div>
+      <div class="logo">📺 MyTube</div>
+
+      <input type="text" id="searchInput" placeholder="Search videos..." />
+    </div>
+
+    <div class="container">
+      <div class="sidebar" id="sidebar">
+        <div>🏠 Home</div>
+        <div>🎵 Music</div>
+      </div>
+
+      <div class="main">
+        <div class="video-box" id="videoBox">
+          <video id="player"></video>
+          <div id="icon" class="center-icon">▶</div>
+        </div>
+
+        <div class="videos" id="videos"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+      let videos = [
+        {
+          title: "Aaj Ki Raat",
+          src: "songs/Aaj Ki Raat.mp4",
+          thumb: "thumbnail/Aaj Ki Raat.jpg",
+        },
+        {
+          title: "Aawaara",
+          src: "songs/Aawaara.mp4",
+          thumb: "thumbnail/Aawaara.jpg",
+        },
+        {
+          title: "Chunnari Chunnari",
+          src: "songs/Chunnari Chunnari.mp4",
+          thumb: "thumbnail/Chunnari Chunnari.jpg",
+        },
+        {
+          title: "Ghar More Pardesiya",
+          src: "songs/Ghar More Pardesiya.mp4",
+          thumb: "thumbnail/Ghar More Pardesiya.jpg",
+        },
+      ];
+
+      let player = document.getElementById("player");
+      let videoDiv = document.getElementById("videos");
+      let icon = document.getElementById("icon");
+      let videoBox = document.getElementById("videoBox");
+
+      let sidebar = document.getElementById("sidebar");
+      let menuBtn = document.getElementById("menuBtn");
+      let overlay = document.getElementById("overlay");
+      let searchInput = document.getElementById("searchInput");
+
+      /* RENDER */
+      function render(list) {
+        videoDiv.innerHTML = "";
+        list.forEach((v) => {
+          let div = document.createElement("div");
+
+          div.innerHTML = `
+      <div class="thumb">
+        <img src="${v.thumb}">
+      </div>
+      <p>${v.title}</p>
+    `;
+
+          div.onclick = () => {
+            player.src = v.src;
+            player.play();
+          };
+
+          videoDiv.appendChild(div);
+        });
+      }
+
+      /* SEARCH */
+      searchInput.addEventListener("input", () => {
+        let value = searchInput.value.toLowerCase();
+
+        if (value === "") {
+          render(videos);
+          return;
+        }
+
+        let filtered = videos.filter((v) =>
+          v.title.toLowerCase().includes(value),
+        );
+
+        render(filtered);
+      });
+
+      /* MENU */
+      menuBtn.onclick = (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+      };
+
+      overlay.onclick = () => {
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+      };
+
+      document.addEventListener("click", (e) => {
+        if (!sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+          sidebar.classList.remove("active");
+          overlay.classList.remove("active");
+        }
+      });
+
+      /* HOVER CONTROLS */
+      videoBox.addEventListener("mouseenter", () => {
+        player.controls = true;
+      });
+
+      videoBox.addEventListener("mouseleave", () => {
+        if (player.paused) {
+          player.controls = false;
+        }
+      });
+
+      /* PLAY / PAUSE CLICK */
+      videoBox.addEventListener("click", (e) => {
+        if (e.target.closest("video") && player.controls) return;
+
+        if (player.paused) {
+          player.play();
+          icon.innerText = "❚❚";
+        } else {
+          player.pause();
+          icon.innerText = "▶";
+        }
+
+        icon.classList.remove("show");
+        void icon.offsetWidth;
+        icon.classList.add("show");
+      });
+
+      /* INIT */
+      render(videos);
+    </script>
+  </body>
+</html>
